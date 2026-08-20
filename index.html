@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cognitive Brain Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12;
+  --bg-panel:#11151c;
+  --bg-elevated:#171c26;
+  --bg-elevated-2:#1d2330;
+  --border:#262c38;
+  --border-soft:#1a1f29;
+  --text:#e7eaef;
+  --text-muted:#8a92a3;
+  --text-dim:#5b6274;
+  --cortical:#5fe1c9;
+  --cortical-dim:#2c6157;
+  --subcortical:#a78bfa;
+  --subcortical-dim:#4a3d7a;
+  --cerebellum:#f0a857;
+  --commissure:#c9cdd6;
+  --gold:#e8b34d;
+  --warn:#f0716b;
+  --font-display:'Fraunces',serif;
+  --font-body:'IBM Plex Sans',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --radius:10px;
+  --text-scale:1;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:calc(14px * var(--text-scale));
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+button{font-family:inherit;}
+::selection{background:var(--cortical-dim);color:var(--text);}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+#app{position:relative;width:100vw;height:100vh;display:flex;}
+
+/* ---------- Left rail ---------- */
+#rail{
+  width:64px;
+  background:var(--bg-panel);
+  border-right:1px solid var(--border-soft);
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 0;
+  z-index:30;
+  flex-shrink:0;
+}
+.brand{
+  width:34px;height:34px;border-radius:9px;
+  background:radial-gradient(circle at 35% 30%, var(--cortical), var(--subcortical) 120%);
+  margin-bottom:22px;position:relative;flex-shrink:0;
+}
+.brand::after{
+  content:'';position:absolute;inset:9px;border-radius:50%;
+  background:var(--bg-panel);
+}
+.rail-btn{
+  width:44px;height:44px;border-radius:10px;border:1px solid transparent;
+  background:transparent;color:var(--text-dim);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:8px;transition:background .15s,color .15s,border-color .15s;
+  position:relative;
+}
+.rail-btn:hover{background:var(--bg-elevated);color:var(--text-muted);}
+.rail-btn.active{background:var(--bg-elevated-2);color:var(--cortical);border-color:var(--border);}
+.rail-btn svg{width:20px;height:20px;}
+.rail-tip{
+  position:absolute;left:56px;top:50%;transform:translateY(-50%);
+  background:var(--bg-elevated-2);border:1px solid var(--border);
+  padding:5px 10px;border-radius:6px;font-size:12px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .12s;z-index:40;
+  font-family:var(--font-body);color:var(--text);
+}
+.rail-btn:hover .rail-tip{opacity:1;}
+.rail-spacer{flex:1;}
+
+/* ---------- Main column ---------- */
+#main{flex:1;position:relative;display:flex;flex-direction:column;min-width:0;}
+
+#topbar{
+  height:60px;flex-shrink:0;
+  display:flex;align-items:center;gap:16px;
+  padding:0 20px;
+  border-bottom:1px solid var(--border-soft);
+  background:linear-gradient(180deg, rgba(10,13,18,.9), rgba(10,13,18,.6));
+  z-index:20;position:relative;
+}
+.title-block{display:flex;flex-direction:column;line-height:1.1;flex-shrink:0;}
+.title-block .eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--text-dim);text-transform:uppercase;}
+.title-block .name{font-family:var(--font-display);font-weight:500;font-size:17px;color:var(--text);}
+
+#search-wrap{flex:1;max-width:420px;position:relative;}
+#search{
+  width:100%;background:var(--bg-elevated);border:1px solid var(--border);
+  border-radius:20px;padding:9px 16px 9px 36px;color:var(--text);
+  font-family:var(--font-body);font-size:13px;outline:none;
+}
+#search:focus{border-color:var(--cortical-dim);}
+#search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text-dim);pointer-events:none;}
+#search-results{
+  position:absolute;top:calc(100% + 6px);left:0;right:0;
+  background:var(--bg-elevated-2);border:1px solid var(--border);
+  border-radius:10px;max-height:320px;overflow-y:auto;display:none;
+  box-shadow:0 12px 30px rgba(0,0,0,.5);z-index:50;
+}
+#search-results.show{display:block;}
+.sr-item{padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-soft);}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover{background:var(--bg-elevated);}
+.sr-name{font-size:13px;color:var(--text);}
+.sr-kind{font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);}
+.sr-empty{padding:14px;color:var(--text-dim);font-size:12px;}
+
+#progress-badge{
+  margin-left:auto;flex-shrink:0;display:flex;gap:14px;align-items:center;
+  font-family:var(--font-mono);font-size:10.5px;color:var(--text-dim);
+}
+.pbi{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+.pbi b{color:var(--cortical);font-size:12px;}
+.textsize-ctrl{display:flex;gap:2px;margin-left:8px;}
+.textsize-ctrl button{width:22px;height:22px;border-radius:5px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text-muted);cursor:pointer;font-size:11px;line-height:1;}
+.textsize-ctrl button:hover{color:var(--text);}
+
+/* ---------- Stage (viewport area) ---------- */
+#stage{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%, #0d1119 0%, #070911 70%);}
+#canvas-host{position:absolute;inset:0;}
+#canvas-host canvas{display:block;width:100%;height:100%;cursor:grab;}
+#canvas-host canvas.dragging{cursor:grabbing;}
+
+/* floating control panel */
+#ctrl-panel{
+  position:absolute;top:16px;left:16px;z-index:15;
+  background:rgba(17,21,28,.82);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:12px;
+  padding:10px;display:flex;flex-direction:column;gap:6px;
+  width:168px;
+}
+.ctrl-row{display:flex;gap:6px;}
+.ctrl-btn{
+  flex:1;background:var(--bg-elevated);border:1px solid var(--border);
+  border-radius:7px;color:var(--text-muted);font-size:10.5px;font-family:var(--font-mono);
+  padding:7px 4px;cursor:pointer;text-align:center;letter-spacing:.03em;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.ctrl-btn:hover{background:var(--bg-elevated-2);color:var(--text);}
+.ctrl-btn.on{background:var(--cortical-dim);color:#c8fff2;border-color:var(--cortical);}
+#slice-row{display:none;flex-direction:column;gap:6px;margin-top:2px;padding-top:8px;border-top:1px solid var(--border-soft);}
+#slice-row.show{display:flex;}
+#slice-slider{width:100%;accent-color:var(--cortical);}
+.ctrl-label{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1px;}
+
+/* legend */
+#legend{
+  position:absolute;bottom:16px;left:16px;z-index:15;
+  background:rgba(17,21,28,.78);backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:10px;padding:9px 12px;
+  font-size:10.5px;color:var(--text-muted);display:flex;gap:12px;
+}
+.leg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+
+/* journey badge bottom right */
+#journey{
+  position:absolute;bottom:16px;right:16px;z-index:15;
+  background:rgba(17,21,28,.82);backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:10px;padding:10px 14px;
+  min-width:180px;
+}
+#journey .jt{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+.jbar{height:4px;background:var(--border-soft);border-radius:2px;overflow:hidden;margin-bottom:7px;}
+.jbar:last-child{margin-bottom:0;}
+.jbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cortical),var(--subcortical));border-radius:2px;transition:width .4s;}
+.jrow{display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);margin-bottom:2px;}
+#badge-toast{
+  position:absolute;top:16px;left:50%;transform:translateX(-50%) translateY(-14px);
+  background:var(--bg-elevated-2);border:1px solid var(--gold);border-radius:10px;
+  padding:10px 18px;display:flex;align-items:center;gap:10px;z-index:60;
+  opacity:0;pointer-events:none;transition:opacity .3s, transform .3s;
+}
+#badge-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#badge-toast .bt-name{font-family:var(--font-display);font-size:13px;color:var(--gold);}
+#badge-toast .bt-sub{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;}
+
+/* ---------- Info side panel ---------- */
+#info-panel{
+  position:absolute;top:0;right:0;bottom:0;width:380px;
+  background:var(--bg-panel);border-left:1px solid var(--border);
+  transform:translateX(100%);transition:transform .32s cubic-bezier(.16,.9,.28,1);
+  z-index:25;overflow-y:auto;
+}
+#info-panel.open{transform:translateX(0);}
+.ip-head{padding:22px 22px 16px;border-bottom:1px solid var(--border-soft);position:relative;}
+.ip-close{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--text-dim);cursor:pointer;width:26px;height:26px;}
+.ip-close:hover{color:var(--text);}
+.ip-eyebrow{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cortical);margin-bottom:6px;}
+.ip-eyebrow.sub{color:var(--subcortical);}
+.ip-eyebrow.cer{color:var(--cerebellum);}
+.ip-title{font-family:var(--font-display);font-size:26px;font-weight:500;line-height:1.1;margin:0 0 4px;padding-right:24px;}
+.ip-loc{font-size:12.5px;color:var(--text-muted);}
+.ip-body{padding:18px 22px 40px;}
+.ip-section{margin-bottom:22px;}
+.ip-h{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.ip-h::before{content:'';width:12px;height:1px;background:var(--border);}
+.ip-text{font-size:13.5px;line-height:1.6;color:var(--text);}
+.ip-list{margin:0;padding:0;list-style:none;}
+.ip-list li{font-size:13.5px;line-height:1.55;color:var(--text);padding-left:14px;position:relative;margin-bottom:5px;}
+.ip-list li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--cortical);}
+.ip-example{
+  background:var(--bg-elevated);border-left:2px solid var(--cortical);
+  border-radius:0 8px 8px 0;padding:12px 14px;font-size:13px;font-style:italic;
+  color:var(--text-muted);line-height:1.5;
+}
+.research-card{background:var(--bg-elevated);border:1px solid var(--border-soft);border-radius:9px;padding:13px 14px;}
+.rc-title{font-family:var(--font-display);font-size:14.5px;color:var(--gold);margin-bottom:2px;}
+.rc-meta{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);margin-bottom:9px;text-transform:uppercase;letter-spacing:.04em;}
+.rc-row{font-size:12.5px;line-height:1.5;margin-bottom:6px;color:var(--text);}
+.rc-row b{color:var(--text-muted);font-weight:500;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:1px;}
+.damage-box{
+  background:linear-gradient(135deg, rgba(240,113,107,.07), transparent);
+  border:1px solid rgba(240,113,107,.25);border-radius:9px;padding:12px 14px;
+}
+.damage-box .dtag{font-family:var(--font-mono);font-size:9px;color:var(--warn);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;display:block;}
+.quickfact{display:flex;gap:10px;align-items:flex-start;background:var(--bg-elevated);border-radius:9px;padding:12px 14px;}
+.quickfact svg{flex-shrink:0;width:16px;height:16px;color:var(--gold);margin-top:1px;}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{
+  background:var(--bg-elevated);border:1px solid var(--border);border-radius:20px;
+  padding:6px 13px;font-size:12px;color:var(--text-muted);cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.chip:hover{background:var(--bg-elevated-2);color:var(--text);border-color:var(--cortical-dim);}
+.chip.concept{color:var(--subcortical);}
+
+/* ---------- Mode panels (Cognitive Functions / Scenarios / Research / Quiz) ---------- */
+.mode-panel{
+  position:absolute;top:0;left:0;bottom:0;width:100%;
+  background:var(--bg);display:none;overflow-y:auto;z-index:10;
+  padding:32px 40px 60px;
+}
+.mode-panel.active{display:block;}
+#panel-quiz{background:transparent;pointer-events:none;}
+#panel-quiz .mode-hero,#panel-quiz .quiz-wrap{pointer-events:auto;}
+#panel-quiz .mode-hero{background:rgba(10,13,18,.72);backdrop-filter:blur(6px);border-radius:14px;padding:18px 22px;margin:-18px -22px 30px;}
+.mode-hero{max-width:720px;margin-bottom:30px;}
+.mode-eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--cortical);margin-bottom:8px;}
+.mode-h1{font-family:var(--font-display);font-size:32px;font-weight:500;margin:0 0 10px;}
+.mode-sub{color:var(--text-muted);font-size:14px;line-height:1.6;max-width:600px;}
+
+/* Cognitive functions grid */
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:10px;}
+.func-card{
+  background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;
+  padding:16px 18px;cursor:pointer;transition:border-color .15s,transform .15s,background .15s;
+}
+.func-card:hover{border-color:var(--cortical-dim);transform:translateY(-2px);background:var(--bg-elevated);}
+.func-card.explored{border-color:var(--cortical-dim);}
+.func-card .fc-cat{font-family:var(--font-mono);font-size:9.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.func-card .fc-name{font-family:var(--font-display);font-size:16.5px;margin-bottom:6px;}
+.func-card .fc-desc{font-size:12px;color:var(--text-muted);line-height:1.45;}
+.func-detail{
+  max-width:640px;background:var(--bg-panel);border:1px solid var(--border);
+  border-radius:14px;padding:24px 26px;margin-top:8px;
+}
+.func-detail h3{font-family:var(--font-display);font-size:22px;margin:0 0 4px;font-weight:500;}
+.func-flow{display:flex;flex-direction:column;gap:0;margin:18px 0;}
+.flow-step{padding:10px 14px;background:var(--bg-elevated);border-radius:8px;font-size:12.5px;color:var(--text-muted);position:relative;}
+.flow-step b{color:var(--text);display:block;font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;}
+.flow-arrow{align-self:center;color:var(--text-dim);font-size:12px;padding:3px 0;}
+.net-btn{
+  margin-top:6px;background:var(--cortical-dim);border:1px solid var(--cortical);
+  color:#d8fff5;border-radius:8px;padding:9px 16px;font-size:12.5px;cursor:pointer;font-family:var(--font-mono);letter-spacing:.03em;
+}
+.net-btn:hover{background:#2f7a6c;}
+
+/* Scenario mode */
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.scen-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s;}
+.scen-card:hover{border-color:var(--subcortical);transform:translateY(-2px);}
+.scen-card .sc-band{height:5px;background:linear-gradient(90deg,var(--subcortical),var(--cortical));}
+.scen-card .sc-body{padding:16px 16px 18px;}
+.scen-card .sc-title{font-family:var(--font-display);font-size:16px;margin-bottom:5px;}
+.scen-card .sc-line{font-size:12px;color:var(--text-muted);line-height:1.4;font-style:italic;}
+.scen-run{max-width:680px;background:var(--bg-panel);border:1px solid var(--border);border-radius:14px;padding:22px 24px;margin-top:6px;}
+.scen-stage-track{display:flex;gap:6px;margin:16px 0 20px;flex-wrap:wrap;}
+.stage-dot{width:30px;height:30px;border-radius:50%;background:var(--bg-elevated);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--text-dim);cursor:pointer;flex-shrink:0;}
+.stage-dot.active{background:var(--subcortical-dim);border-color:var(--subcortical);color:#e6dcff;}
+.stage-dot.done{border-color:var(--cortical-dim);color:var(--cortical);}
+.stage-text{font-size:14px;line-height:1.65;color:var(--text);margin-bottom:14px;}
+.stage-regions{display:flex;flex-wrap:wrap;gap:7px;}
+
+/* Research mode */
+.research-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.study-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:17px 18px;cursor:pointer;transition:border-color .15s,transform .15s;}
+.study-card:hover{border-color:var(--gold);transform:translateY(-2px);}
+.study-card .sd-cat{font-family:var(--font-mono);font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;}
+.study-card .sd-name{font-family:var(--font-display);font-size:16px;margin-bottom:6px;}
+.study-card .sd-finding{font-size:12px;color:var(--text-muted);line-height:1.5;}
+
+/* Quiz mode */
+.quiz-wrap{max-width:600px;}
+.quiz-topbar{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;}
+.diff-toggle{display:flex;gap:6px;background:var(--bg-panel);border:1px solid var(--border);border-radius:20px;padding:4px;}
+.diff-toggle button{border:none;background:transparent;color:var(--text-dim);border-radius:16px;padding:6px 14px;font-size:12px;cursor:pointer;}
+.diff-toggle button.on{background:var(--cortical-dim);color:#d8fff5;}
+.quiz-score{margin-left:auto;font-family:var(--font-mono);font-size:13px;color:var(--text-muted);}
+.quiz-score b{color:var(--cortical);}
+.quiz-card{background:var(--bg-panel);border:1px solid var(--border);border-radius:14px;padding:26px 28px;}
+.quiz-q{font-family:var(--font-display);font-size:20px;margin-bottom:16px;line-height:1.4;}
+.quiz-hint{font-size:12.5px;color:var(--text-muted);margin-bottom:16px;}
+.quiz-mc{display:flex;flex-direction:column;gap:9px;}
+.mc-opt{background:var(--bg-elevated);border:1px solid var(--border);border-radius:9px;padding:12px 16px;font-size:13.5px;cursor:pointer;transition:border-color .15s,background .15s;}
+.mc-opt:hover{border-color:var(--cortical-dim);}
+.mc-opt.correct{border-color:var(--cortical);background:var(--cortical-dim);color:#d8fff5;}
+.mc-opt.wrong{border-color:var(--warn);background:rgba(240,113,107,.14);}
+.quiz-feedback{margin-top:16px;padding:13px 16px;border-radius:9px;font-size:13px;line-height:1.5;display:none;}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.ok{background:rgba(95,225,201,.08);border:1px solid var(--cortical-dim);color:#c8fff2;}
+.quiz-feedback.no{background:rgba(240,113,107,.08);border:1px solid rgba(240,113,107,.3);color:#ffd9d6;}
+.quiz-next{margin-top:14px;background:var(--bg-elevated-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 18px;font-size:12.5px;cursor:pointer;display:none;font-family:var(--font-mono);}
+.quiz-next.show{display:inline-block;}
+.quiz-click-prompt{font-family:var(--font-mono);font-size:11px;color:var(--subcortical);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;}
+.quiz-done{text-align:center;padding:40px 0;}
+.quiz-done h2{font-family:var(--font-display);font-size:30px;margin-bottom:8px;}
+
+/* Landing overlay */
+#landing{
+  position:absolute;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 30%, #0e131b 0%, #060810 75%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;
+}
+#landing .l-eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cortical);margin-bottom:18px;}
+#landing h1{font-family:var(--font-display);font-size:clamp(38px,6vw,64px);font-weight:500;margin:0 0 18px;line-height:1.05;background:linear-gradient(135deg,#fff,var(--cortical) 60%,var(--subcortical));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+#landing p{max-width:520px;color:var(--text-muted);font-size:15px;line-height:1.65;margin-bottom:34px;}
+.l-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.l-btn{
+  border:1px solid var(--border);background:var(--bg-panel);color:var(--text);
+  padding:13px 24px;border-radius:24px;font-size:13.5px;cursor:pointer;font-family:var(--font-body);
+  transition:border-color .15s,background .15s,transform .15s;
+}
+.l-btn:hover{transform:translateY(-2px);}
+.l-btn.primary{background:linear-gradient(135deg,var(--cortical-dim),var(--subcortical-dim));border-color:var(--cortical);}
+.l-brain-ghost{position:absolute;bottom:-8%;opacity:.16;width:60vw;max-width:820px;pointer-events:none;filter:blur(.5px);}
+
+/* Tooltip for hovered region */
+#hover-tip{
+  position:absolute;pointer-events:none;z-index:22;
+  background:var(--bg-elevated-2);border:1px solid var(--border);border-radius:7px;
+  padding:6px 11px;font-size:12px;color:var(--text);display:none;
+  font-family:var(--font-mono);white-space:nowrap;
+}
+
+@media (max-width:880px){
+  #rail{width:52px;}
+  #info-panel{width:100%;}
+  .mode-panel{padding:22px 18px 50px;}
+  #progress-badge{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- LEFT RAIL -->
+  <div id="rail">
+    <div class="brand" title="Cognitive Brain Atlas"></div>
+    <button class="rail-btn active" data-mode="explore" aria-label="Explore the brain">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18M3 12h18M6 7c2 1.3 4 1.3 6 0s4-1.3 6 0M6 17c2-1.3 4-1.3 6 0s4 1.3 6 0"/></svg>
+      <span class="rail-tip">Explore the Brain</span>
+    </button>
+    <button class="rail-btn" data-mode="functions" aria-label="Cognitive functions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8 7.4 10.5 16M16 7.4 13.5 16M8.3 6h7.4"/></svg>
+      <span class="rail-tip">Cognitive Functions</span>
+    </button>
+    <button class="rail-btn" data-mode="scenario" aria-label="Learn through a scenario">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 19V9l8-5 8 5v10"/><path d="M9 19v-6h6v6"/></svg>
+      <span class="rail-tip">Learn Through a Scenario</span>
+    </button>
+    <button class="rail-btn" data-mode="research" aria-label="Research connections">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>
+      <span class="rail-tip">Research Connections</span>
+    </button>
+    <button class="rail-btn" data-mode="quiz" aria-label="Test your brain quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.9.5-1.6 1.1-1.6 2.3"/><circle cx="12" cy="17.5" r=".6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/></svg>
+      <span class="rail-tip">Test Your Brain</span>
+    </button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" id="fullscreen-btn" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+      <span class="rail-tip">Fullscreen</span>
+    </button>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <div class="title-block">
+        <span class="eyebrow">Cognitive Brain Atlas</span>
+        <span class="name" id="mode-title">Explore the Brain</span>
+      </div>
+      <div id="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search" placeholder="Search brain region or cognitive function…" autocomplete="off">
+        <div id="search-results"></div>
+      </div>
+      <div id="progress-badge">
+        <div class="pbi"><b id="p-regions">0/18</b>regions</div>
+        <div class="pbi"><b id="p-functions">0/14</b>functions</div>
+        <div class="pbi"><b id="p-studies">0/12</b>studies</div>
+        <div class="textsize-ctrl" title="Adjust text size">
+          <button id="text-smaller" aria-label="Smaller text">A−</button>
+          <button id="text-bigger" aria-label="Larger text">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stage">
+      <div id="canvas-host"></div>
+      <div id="hover-tip"></div>
+
+      <div id="ctrl-panel">
+        <div class="ctrl-label">View</div>
+        <div class="ctrl-row">
+          <button class="ctrl-btn" id="btn-reset">Reset</button>
+          <button class="ctrl-btn" id="btn-transparency">Transparent</button>
+        </div>
+        <div class="ctrl-row">
+          <button class="ctrl-btn" id="btn-isolate">Isolate</button>
+          <button class="ctrl-btn" id="btn-slice">Slice</button>
+        </div>
+        <div id="slice-row">
+          <div class="ctrl-row">
+            <button class="ctrl-btn slice-opt" data-plane="none">None</button>
+            <button class="ctrl-btn slice-opt" data-plane="sagittal">Sagittal</button>
+          </div>
+          <div class="ctrl-row">
+            <button class="ctrl-btn slice-opt" data-plane="coronal">Coronal</button>
+            <button class="ctrl-btn slice-opt" data-plane="axial">Axial</button>
+          </div>
+          <input type="range" id="slice-slider" min="0" max="100" value="50">
+        </div>
+      </div>
+
+      <div id="legend">
+        <span><span class="leg-dot" style="background:var(--cortical)"></span>Cortical</span>
+        <span><span class="leg-dot" style="background:var(--subcortical)"></span>Subcortical</span>
+        <span><span class="leg-dot" style="background:var(--cerebellum)"></span>Cerebellum</span>
+        <span><span class="leg-dot" style="background:var(--commissure)"></span>White matter</span>
+      </div>
+
+      <div id="journey">
+        <div class="jt">Your Brain Journey</div>
+        <div class="jrow"><span>Regions</span><span id="j-regions-t">0/18</span></div>
+        <div class="jbar"><i id="j-regions" style="width:0%"></i></div>
+        <div class="jrow"><span>Functions</span><span id="j-functions-t">0/14</span></div>
+        <div class="jbar"><i id="j-functions" style="width:0%"></i></div>
+        <div class="jrow"><span>Studies</span><span id="j-studies-t">0/12</span></div>
+        <div class="jbar"><i id="j-studies" style="width:0%"></i></div>
+      </div>
+
+      <div id="badge-toast">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+        <div><div class="bt-name" id="bt-name"></div><div class="bt-sub">Badge earned</div></div>
+      </div>
+
+      <!-- MODE PANELS -->
+      <div class="mode-panel" id="panel-functions">
+        <div class="mode-hero">
+          <div class="mode-eyebrow">Cognitive Functions</div>
+          <h1 class="mode-h1">Start from the mind, not the map</h1>
+          <p class="mode-sub">Pick a cognitive process. Rather than pointing to one isolated structure, the atlas shows the network of regions that contributes to it — because cognition emerges from interacting systems, not single "centres."</p>
+        </div>
+        <div class="cat-grid" id="func-grid"></div>
+        <div id="func-detail-slot"></div>
+      </div>
+
+      <div class="mode-panel" id="panel-scenario">
+        <div class="mode-hero">
+          <div class="mode-eyebrow">Learn Through a Scenario</div>
+          <h1 class="mode-h1">Follow cognition through a moment</h1>
+          <p class="mode-sub">Real situations recruit many brain systems in sequence. Step through each scenario to see which processes — and which regions — switch on as it unfolds.</p>
+        </div>
+        <div class="scenario-grid" id="scenario-grid"></div>
+        <div id="scenario-run-slot"></div>
+      </div>
+
+      <div class="mode-panel" id="panel-research">
+        <div class="mode-hero">
+          <div class="mode-eyebrow">Research Connections</div>
+          <h1 class="mode-h1">The classic studies behind the map</h1>
+          <p class="mode-sub">Every region and network here rests on real findings. Explore the landmark experiments that shaped cognitive psychology and cognitive neuroscience.</p>
+        </div>
+        <div class="research-grid" id="research-grid"></div>
+      </div>
+
+      <div class="mode-panel" id="panel-quiz">
+        <div class="mode-hero">
+          <div class="mode-eyebrow">Test Your Brain</div>
+          <h1 class="mode-h1">Quiz mode</h1>
+          <p class="mode-sub">Answer by clicking the correct region on the 3D brain, or choosing the right concept. Switch to Advanced for study-based and network questions.</p>
+        </div>
+        <div class="quiz-wrap">
+          <div class="quiz-topbar">
+            <div class="diff-toggle">
+              <button class="on" data-diff="beginner">Beginner</button>
+              <button data-diff="advanced">Advanced</button>
+            </div>
+            <div class="quiz-score">Score <b id="quiz-score">0</b> / <span id="quiz-total">0</span></div>
+          </div>
+          <div class="quiz-card" id="quiz-card"></div>
+        </div>
+      </div>
+
+      <!-- INFO PANEL -->
+      <div id="info-panel">
+        <div id="info-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LANDING -->
+  <div id="landing">
+    <div class="l-eyebrow">Cognitive Brain Atlas</div>
+    <h1>Explore the brain.<br>Understand the mind.</h1>
+    <p>An interactive 3D journey through the brain systems behind memory, attention, perception, language, emotion, learning and decision-making — built for psychology students.</p>
+    <div class="l-btns">
+      <button class="l-btn primary" id="l-explore">Explore the Brain</button>
+      <button class="l-btn" id="l-cognition">Explore Cognition</button>
+      <button class="l-btn" id="l-quiz">Take a Quiz</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================================================================
+   DATA
+   ========================================================================= */
+const REGION_CONTENT = {
+  'frontal-cortex': {
+    name:'Frontal Cortex', category:'cortical',
+    location:'The most anterior lobe of the cerebral cortex, sitting behind the forehead in both hemispheres.',
+    fn:'The broad seat of voluntary movement, planning, and much of what feels like "conscious control" over thought and behaviour.',
+    cog:['Executive function and planning','Voluntary motor control','Impulse control and self-regulation','Working memory support'],
+    example:'Deciding to keep reading this sentence instead of checking your phone.',
+    research:{researcher:'Phineas Gage — described by Harlow', year:'1848', study:'A famous case report of frontal-lobe damage after a construction accident', finding:'Gage survived, but observers described marked changes in personality and self-control', why:'One of the earliest suggestions that frontal regions contribute to personality and self-regulation, not just movement.'},
+    damage:'Frontal damage has been associated with difficulty planning, poor impulse control, and personality changes. This varies enormously by exact location and extent — it is not a single "personality centre."',
+    fact:'The frontal cortex is proportionally larger in humans than in most other species, though not uniquely so.',
+    related:['prefrontal-cortex','motor-cortex','anterior-cingulate-cortex'],
+    concepts:['Executive Function','Planning','Working Memory']
+  },
+  'prefrontal-cortex': {
+    name:'Prefrontal Cortex', category:'cortical',
+    location:'The very front portion of the frontal cortex, just behind the forehead — the most anterior part of the brain.',
+    fn:'Widely considered central to executive function: holding goals in mind, weighing options, and overriding automatic responses.',
+    cog:['Working memory','Cognitive flexibility and inhibition','Decision making','Social and moral reasoning'],
+    example:'Pausing before sending an angry email and rewriting it instead.',
+    research:{researcher:'Miller & Cohen', year:'2001', study:'An influential theoretical review of prefrontal function', finding:'Proposed that the prefrontal cortex provides "top-down" control by actively maintaining goal-relevant information', why:'Shaped the modern view of the prefrontal cortex as a control hub rather than a single specialised module.'},
+    damage:'Prefrontal dysfunction has been linked to poor planning, impulsivity, and difficulty adapting behaviour to changing rules, in educational simulations of frontal-lobe injury.',
+    fact:'The prefrontal cortex is one of the last brain regions to fully mature, typically into a person\'s mid-twenties.',
+    related:['frontal-cortex','anterior-cingulate-cortex','thalamus'],
+    concepts:['Working Memory','Executive Function','Decision Making']
+  },
+  'motor-cortex': {
+    name:'Motor Cortex', category:'cortical',
+    location:'A narrow strip along the precentral gyrus, just in front of the somatosensory cortex, running over the top of each hemisphere.',
+    fn:'Plans and executes voluntary movement by sending signals down to the spinal cord and muscles.',
+    cog:['Voluntary motor control','Motor sequencing','Skill execution'],
+    example:'The precise finger movements involved in typing this sentence.',
+    research:{researcher:'Penfield & Boldrey', year:'1937', study:'Electrical stimulation mapping of the cortex during neurosurgery', finding:'Different body parts are represented in an ordered, if distorted, map across the motor strip (the "motor homunculus")', why:'Established that movement is organised somatotopically rather than diffusely across the cortex.'},
+    damage:'Damage to motor cortex has been associated with weakness or paralysis on the opposite side of the body, depending on which part of the map is affected.',
+    fact:'The hands, face, and tongue occupy a disproportionately large share of the motor map because of the fine control they require.',
+    related:['somatosensory-cortex','basal-ganglia','cerebellum'],
+    concepts:['Motor Learning','Executive Function']
+  },
+  'somatosensory-cortex': {
+    name:'Somatosensory Cortex', category:'cortical',
+    location:'A strip along the postcentral gyrus, directly behind the motor cortex, over the top of each hemisphere.',
+    fn:'Processes touch, temperature, pain, and the sense of where your body is in space.',
+    cog:['Tactile perception','Body awareness (proprioception)','Sensory integration'],
+    example:'Feeling the texture of a keyboard under your fingertips without looking.',
+    research:{researcher:'Penfield & Rasmussen', year:'1950', study:'Cortical stimulation studies mapping sensory representation', finding:'Body surface is mapped onto the cortex in an orderly, though distorted, arrangement mirroring the motor map', why:'Showed sensation, like movement, is organised by body region across the cortical surface.'},
+    damage:'Damage here has been associated with reduced or distorted touch sensation on the opposite side of the body.',
+    fact:'Lips and fingertips take up far more cortical space than the torso, reflecting their sensory sensitivity.',
+    related:['motor-cortex','parietal-cortex','thalamus'],
+    concepts:['Visual Perception','Selective Attention']
+  },
+  'parietal-cortex': {
+    name:'Parietal Cortex', category:'cortical',
+    location:'Sits at the top-back of the brain, between the frontal and occipital lobes.',
+    fn:'Integrates sensory information and supports spatial awareness, attention, and number processing.',
+    cog:['Spatial attention and navigation','Sensorimotor integration','Numerical cognition'],
+    example:'Judging the distance to a cup before reaching for it.',
+    research:{researcher:'Milner & Goodale', year:'1995', study:'A framework distinguishing "vision for perception" from "vision for action"', finding:'Proposed the parietal-led dorsal stream mainly guides action, while the temporal-led ventral stream supports recognition', why:'Reshaped how psychologists think about the split between spatial and identity-based visual processing.'},
+    damage:'Right parietal damage has been associated with hemispatial neglect, a striking failure to attend to one side of space, in documented clinical case studies.',
+    fact:'The parietal cortex is a key part of the brain\'s "dorsal stream," involved in guiding action toward objects in space.',
+    related:['occipital-cortex','somatosensory-cortex','frontal-cortex'],
+    concepts:['Spatial Navigation','Selective Attention']
+  },
+  'occipital-cortex': {
+    name:'Occipital Cortex', category:'cortical',
+    location:'At the very back of the brain, largely occupied by the primary visual cortex.',
+    fn:'The brain\'s primary hub for processing visual information from the eyes.',
+    cog:['Visual perception','Edge, motion, and colour processing','Early stages of object recognition'],
+    example:'Registering shapes and colours the instant you open your eyes.',
+    research:{researcher:'Hubel & Wiesel', year:'1959', study:'Single-neuron recordings from cat visual cortex', finding:'Individual neurons respond selectively to specific edges, orientations, and movement directions', why:'Revealed that vision is built up from simple, specialised feature detectors — foundational to cognitive neuroscience of perception.'},
+    damage:'Damage to primary visual cortex has been associated with blind spots or loss of vision in the corresponding part of the visual field, without damage to the eyes themselves.',
+    fact:'Visual information from the right side of the world is processed mainly in the left occipital cortex, and vice versa.',
+    related:['parietal-cortex','temporal-cortex','thalamus'],
+    concepts:['Visual Perception','Face Recognition']
+  },
+  'temporal-cortex': {
+    name:'Temporal Cortex', category:'cortical',
+    location:'The lateral lobe beneath the temples, on each side of the brain.',
+    fn:'Supports auditory processing, object and face recognition, semantic memory, and — in its medial portion — new memory formation.',
+    cog:['Auditory processing','Semantic memory (facts and meaning)','Object and face recognition','Language comprehension'],
+    example:'Recognising a song within the first two notes.',
+    research:{researcher:'Kanwisher, McDermott & Chun', year:'1997', study:'fMRI study identifying a face-selective region in the fusiform gyrus', finding:'A specific patch of temporal cortex — the "fusiform face area" — responded much more strongly to faces than to other objects', why:'Provided influential evidence for category-specific processing within the temporal lobe.'},
+    damage:'Damage to anterior/lateral temporal regions has been associated with difficulty recognising faces or objects, or retrieving word meanings, depending on the exact site.',
+    fact:'The temporal lobe houses the hippocampus and amygdala deep beneath its surface.',
+    related:['hippocampus','amygdala','wernicke-area'],
+    concepts:['Face Recognition','Auditory Perception','Long-Term Memory']
+  },
+  'broca-area': {
+    name:"Broca's Area", category:'cortical',
+    location:'In the inferior frontal gyrus, typically in the left hemisphere in most people.',
+    fn:'Contributes to the planning and production of fluent, grammatically organised speech.',
+    cog:['Speech production','Grammatical (syntactic) processing','Language output planning'],
+    example:'Assembling words into a grammatically correct sentence as you speak.',
+    research:{researcher:'Paul Broca', year:'1861', study:'Post-mortem examination of a patient ("Tan") with severe speech-production loss', finding:'Damage was localised to the left inferior frontal cortex', why:'One of the first demonstrations that specific cognitive functions can be linked to specific brain regions.'},
+    damage:'Damage here has been associated with Broca\'s (non-fluent) aphasia: effortful, slow, grammatically simplified speech, while comprehension is relatively preserved.',
+    fact:'People with Broca\'s aphasia often understand language well but struggle to produce it fluently — a striking output-specific pattern.',
+    related:['wernicke-area','motor-cortex','temporal-cortex'],
+    concepts:['Language']
+  },
+  'wernicke-area': {
+    name:"Wernicke's Area", category:'cortical',
+    location:'In the posterior superior temporal lobe, near the temporal–parietal junction, typically in the left hemisphere.',
+    fn:'Contributes heavily to language comprehension — connecting sounds and words to meaning.',
+    cog:['Language comprehension','Semantic processing of speech','Word meaning retrieval'],
+    example:'Understanding a friend\'s sentence even when they speak quickly.',
+    research:{researcher:'Carl Wernicke', year:'1874', study:'Clinical observations of patients with fluent but nonsensical speech', finding:'Linked comprehension difficulties to damage in the posterior temporal lobe, distinct from Broca\'s area', why:'Helped establish that language relies on a network of distinct, connected regions rather than one "language centre."'},
+    damage:'Damage has been associated with Wernicke\'s (fluent) aphasia: speech that sounds fluent but is often meaningless, with poor comprehension.',
+    fact:'Broca and Wernicke\'s regions are connected by a white-matter pathway (the arcuate fasciculus), forming a language network rather than two isolated spots.',
+    related:['broca-area','temporal-cortex','auditory-cortex'],
+    concepts:['Language']
+  },
+  'auditory-cortex': {
+    name:'Auditory Cortex', category:'cortical',
+    location:'On the superior surface of the temporal lobe, on both sides of the brain.',
+    fn:'Processes basic properties of sound — pitch, loudness, and rhythm — as an early stage of hearing.',
+    cog:['Auditory perception','Pitch and rhythm processing','Early stage of speech and music perception'],
+    example:'Noticing a phone ringing in another room before you consciously register the words of a conversation.',
+    research:{researcher:'Colin Cherry', year:'1953', study:'Dichotic listening experiments (different messages played to each ear)', finding:'People could easily attend to one message and shadow it, while extracting little content from the unattended message', why:'A foundational study in the cognitive psychology of selective attention, closely tied to auditory processing.'},
+    damage:'Bilateral damage has been associated with difficulty perceiving sound despite intact hearing organs; one-sided damage is often more subtle.',
+    fact:'The auditory cortex is organised tonotopically — different regions respond preferentially to different sound frequencies.',
+    related:['wernicke-area','temporal-cortex','thalamus'],
+    concepts:['Auditory Perception','Selective Attention']
+  },
+  'anterior-cingulate-cortex': {
+    name:'Anterior Cingulate Cortex', category:'cortical',
+    location:'A medial strip of cortex wrapping around the front of the corpus callosum, deep along the midline.',
+    fn:'Monitors conflict between competing responses and helps direct effort and attention where it is needed.',
+    cog:['Conflict monitoring and error detection','Cognitive control','Emotion–cognition integration'],
+    example:'The moment of hesitation when you catch yourself about to make a mistake.',
+    research:{researcher:'J. Ridley Stroop', year:'1935', study:'The Stroop colour-word task', finding:'People are slower to name ink colour when it conflicts with a colour word ("RED" printed in blue)', why:'A classic demonstration of interference between automatic and controlled processing, closely tied to anterior cingulate activity.'},
+    damage:'Dysfunction here has been associated, in research literature, with reduced error monitoring and motivational changes, though findings vary across studies.',
+    fact:'The anterior cingulate is one of the most consistently activated regions across brain-imaging studies of cognitive effort.',
+    related:['prefrontal-cortex','insula','frontal-cortex'],
+    concepts:['Executive Function','Selective Attention','Decision Making']
+  },
+  'insula': {
+    name:'Insula', category:'cortical',
+    location:'Folded deep within the lateral sulcus, hidden beneath the frontal, temporal and parietal lobes.',
+    fn:'Integrates bodily sensations with emotional experience, contributing to interoception — the sense of your body\'s internal state.',
+    cog:['Interoception (sensing internal bodily states)','Disgust and emotional processing','Risk and uncertainty processing'],
+    example:'The stomach-drop feeling of noticing your heart racing before a presentation.',
+    research:{researcher:'Craig', year:'2009', study:'A theoretical review of interoceptive processing', finding:'Proposed the insula integrates internal bodily signals to generate a felt sense of the physiological self', why:'Shaped current models linking bodily awareness to emotion in cognitive neuroscience.'},
+    damage:'Insular dysfunction has been associated, in the literature, with altered emotional awareness and disrupted risk-related decision making.',
+    fact:'The insula activates reliably when people view or imagine disgusting scenes, not just when they physically taste something unpleasant.',
+    related:['anterior-cingulate-cortex','amygdala','thalamus'],
+    concepts:['Emotional Regulation','Decision Making']
+  },
+  'hippocampus': {
+    name:'Hippocampus', category:'subcortical',
+    location:'A curved, seahorse-shaped structure deep in the medial temporal lobe, on each side of the brain.',
+    fn:'Central to forming new explicit memories and supporting spatial navigation.',
+    cog:['Episodic memory formation','Spatial memory and navigation','Memory consolidation','Contextual learning'],
+    example:'Remembering where you parked your car this morning.',
+    research:{researcher:'Scoville & Milner', year:'1957', study:'Case study of patient H.M. after bilateral hippocampal removal for epilepsy', finding:'H.M. could no longer form new long-term explicit memories, though his short-term memory and old memories were largely intact', why:'One of the most influential findings in psychology, showing the hippocampus is essential for forming — not storing — long-term memories.'},
+    damage:'Bilateral hippocampal damage has been associated with anterograde amnesia: an inability to form new long-term memories, as documented extensively in H.M.\'s case.',
+    fact:'London taxi drivers who memorise the city\'s street layout have been found, in research studies, to have an enlarged posterior hippocampus.',
+    related:['amygdala','thalamus','prefrontal-cortex'],
+    concepts:['Episodic Memory','Spatial Navigation','Long-Term Memory']
+  },
+  'amygdala': {
+    name:'Amygdala', category:'subcortical',
+    location:'A small, almond-shaped structure just anterior to the hippocampus, deep in the temporal lobe.',
+    fn:'Central to detecting threat and generating emotional responses, especially fear.',
+    cog:['Fear and threat detection','Emotional learning and conditioning','Emotional tagging of memories'],
+    example:'The jolt of alarm when you hear an unexpected loud noise.',
+    research:{researcher:'LeDoux', year:'1996', study:'Research on fear conditioning circuits in animals', finding:'Identified a fast subcortical pathway allowing the amygdala to trigger a fear response before conscious analysis is complete', why:'Reshaped understanding of emotion as capable of bypassing slower cortical processing in threat situations.'},
+    damage:'Amygdala damage has been associated, in case studies, with reduced fear responses and difficulty recognising fearful facial expressions in others.',
+    fact:'The amygdala can trigger a bodily fear response before the visual cortex has even finished fully processing what was seen.',
+    related:['hippocampus','insula','anterior-cingulate-cortex'],
+    concepts:['Fear','Emotional Regulation']
+  },
+  'thalamus': {
+    name:'Thalamus', category:'subcortical',
+    location:'A pair of egg-shaped structures at the very centre of the brain, above the brainstem.',
+    fn:'Acts as a relay station, routing almost all sensory information (except smell) to the appropriate cortical areas.',
+    cog:['Sensory relay and filtering','Attention regulation','Arousal and consciousness support'],
+    example:'The near-instant routing of a hot-stove touch signal toward conscious awareness.',
+    research:{researcher:'Sherman & Guillery', year:'2006', study:'A review synthesising decades of thalamic circuit research', finding:'Argued the thalamus does more than passively relay signals — it also actively gates and modulates information flow to the cortex', why:'Shifted the thalamus from a "simple switchboard" model toward an active participant in cognition.'},
+    damage:'Thalamic damage has been associated with sensory loss, attentional problems, and in some cases disturbances of consciousness, depending on which nuclei are affected.',
+    fact:'Nearly every sensory pathway in the brain — other than smell — passes through the thalamus before reaching the cortex.',
+    related:['basal-ganglia','hippocampus','somatosensory-cortex'],
+    concepts:['Selective Attention','Visual Perception']
+  },
+  'basal-ganglia': {
+    name:'Basal Ganglia', category:'subcortical',
+    location:'A group of interconnected structures deep in each hemisphere, surrounding the thalamus.',
+    fn:'Supports the selection and smoothing of voluntary movement, and contributes to habit and reward-based learning.',
+    cog:['Motor control and movement selection','Habit and skill learning','Reward-based learning'],
+    example:'The smooth, near-automatic sequence of movements involved in riding a bicycle you learned years ago.',
+    research:{researcher:'Graybiel', year:'1998', study:'Research on basal ganglia and habit formation', finding:'Basal ganglia circuits become increasingly involved as behaviours shift from effortful to automatic, habitual routines', why:'Helped explain how skills move from deliberate, prefrontal-guided actions to fast, automatic habits.'},
+    damage:'Basal ganglia dysfunction has been associated with movement disorders such as Parkinson\'s disease, involving tremor and slowed movement.',
+    fact:'The basal ganglia are heavily involved in dopamine-based reward signalling, linking movement circuits to motivation.',
+    related:['thalamus','motor-cortex','cerebellum'],
+    concepts:['Executive Function','Long-Term Memory']
+  },
+  'cerebellum': {
+    name:'Cerebellum', category:'cerebellum',
+    location:'A distinct, densely-folded structure at the back and base of the brain, beneath the occipital lobes.',
+    fn:'Best known for coordinating smooth, precisely-timed movement, with growing evidence for roles in cognition and timing more broadly.',
+    cog:['Motor coordination and balance','Procedural (skill) learning','Timing and prediction of movement'],
+    example:'Catching a ball without consciously calculating its trajectory.',
+    research:{researcher:'Ito', year:'1984', study:'Research on cerebellar circuits and motor learning', finding:'Proposed the cerebellum builds internal predictive models that fine-tune movement based on error correction', why:'Established the cerebellum as central to motor learning, and opened the door to studying its cognitive roles.'},
+    damage:'Cerebellar damage has been associated with ataxia — uncoordinated, imprecise movement — and, increasingly, with subtle cognitive and timing difficulties.',
+    fact:'Despite making up only about 10% of brain volume, the cerebellum contains well over half of the brain\'s total neurons.',
+    related:['basal-ganglia','motor-cortex','thalamus'],
+    concepts:['Motor Learning']
+  },
+  'corpus-callosum': {
+    name:'Corpus Callosum', category:'commissure',
+    location:'A thick band of white matter running along the midline, connecting the left and right hemispheres.',
+    fn:'Allows the two cerebral hemispheres to share information rapidly, supporting integrated, whole-brain processing.',
+    cog:['Interhemispheric communication','Coordinated bilateral processing'],
+    example:'Combining language information (often left-lateralised) with spatial context (often right-lateralised) while describing a scene.',
+    research:{researcher:'Sperry & Gazzaniga', year:'1960s', study:'Split-brain studies in patients whose corpus callosum was surgically severed to treat epilepsy', finding:'Each hemisphere could process information independently, revealing specialised — but normally integrated — hemispheric functions', why:'Landmark work in cognitive neuroscience showing how the corpus callosum normally unifies two partly specialised hemispheres.'},
+    damage:'When the corpus callosum is severed or absent, the hemispheres can act with a striking degree of independence, as shown in split-brain research.',
+    fact:'The corpus callosum contains an estimated 200–300 million nerve fibres connecting the two hemispheres.',
+    related:['frontal-cortex','parietal-cortex','thalamus'],
+    concepts:['Language','Selective Attention']
+  }
+};
+
+// 3D mesh placement — [x,y,z] position, [sx,sy,sz] ellipsoid scale
+const MESHES = [
+  {id:'frontal-cortex', pos:[0,12,25], scale:[33,15,17]},
+  {id:'prefrontal-cortex', pos:[0,4,35], scale:[25,11,9]},
+  {id:'motor-cortex', pos:[0,23,7], scale:[29,6,6]},
+  {id:'somatosensory-cortex', pos:[0,23,-3], scale:[29,6,6]},
+  {id:'parietal-cortex', pos:[0,18,-15], scale:[29,13,13]},
+  {id:'occipital-cortex', pos:[0,4,-33], scale:[21,13,9]},
+  {id:'temporal-cortex', pos:[-29,-6,7], scale:[15,11,21]},
+  {id:'temporal-cortex', pos:[29,-6,7], scale:[15,11,21]},
+  {id:'broca-area', pos:[-31,3,25], scale:[7,5,6]},
+  {id:'wernicke-area', pos:[-33,-3,-8], scale:[7,5,7]},
+  {id:'auditory-cortex', pos:[-29,4,3], scale:[7,4,7]},
+  {id:'auditory-cortex', pos:[29,4,3], scale:[7,4,7]},
+  {id:'anterior-cingulate-cortex', pos:[0,9,10], scale:[5,5,15]},
+  {id:'insula', pos:[-23,-3,10], scale:[6,7,8]},
+  {id:'insula', pos:[23,-3,10], scale:[6,7,8]},
+  {id:'hippocampus', pos:[-19,-15,-5], scale:[9,4.5,15]},
+  {id:'hippocampus', pos:[19,-15,-5], scale:[9,4.5,15]},
+  {id:'amygdala', pos:[-19,-11,9], scale:[5.5,5.5,5.5]},
+  {id:'amygdala', pos:[19,-11,9], scale:[5.5,5.5,5.5]},
+  {id:'thalamus', pos:[0,-3,-3], scale:[10,7.5,9]},
+  {id:'basal-ganglia', pos:[-15,-1,5], scale:[8,7,8]},
+  {id:'basal-ganglia', pos:[15,-1,5], scale:[8,7,8]},
+  {id:'cerebellum', pos:[0,-21,-29], scale:[25,13,17]},
+  {id:'corpus-callosum', pos:[0,10,0], scale:[3.5,2.6,24]}
+];
+
+const CATEGORY_COLOR = {
+  cortical:0x5fe1c9, subcortical:0xa78bfa, cerebellum:0xf0a857, commissure:0xc9cdd6
+};
+
+const COGNITIVE_FUNCTIONS = [
+  {id:'working-memory', cat:'Memory', name:'Working Memory', regions:['prefrontal-cortex','parietal-cortex','thalamus'],
+   desc:'The capacity to hold and manipulate a small amount of information "online" while using it.',
+   example:'Mentally holding a phone number while you walk to dial it.',
+   evidence:"Baddeley & Hitch's (1974) multi-component model split this into visuospatial, verbal, and control systems, largely mapped onto frontoparietal circuitry."},
+  {id:'episodic-memory', cat:'Memory', name:'Episodic Memory', regions:['hippocampus','prefrontal-cortex','temporal-cortex'],
+   desc:'Memory for personally experienced events, tied to a specific time and place.',
+   example:'Recalling exactly where you were when you heard a piece of major news.',
+   evidence:"Scoville & Milner's (1957) study of patient H.M. showed the hippocampus and surrounding medial temporal structures are essential for forming new episodic memories."},
+  {id:'long-term-memory', cat:'Memory', name:'Long-Term Memory', regions:['hippocampus','temporal-cortex','prefrontal-cortex'],
+   desc:'The storage of information over long timescales, including facts (semantic) and skills (procedural).',
+   example:'Recognising the capital of a country you learned in school years ago.',
+   evidence:"Craik & Lockhart's (1972) levels-of-processing framework proposed that deeper, more meaningful encoding — engaging prefrontal and temporal regions — produces more durable long-term memories."},
+  {id:'selective-attention', cat:'Attention', name:'Selective Attention', regions:['parietal-cortex','frontal-cortex','thalamus'],
+   desc:'The ability to focus processing on relevant information while filtering out distractions.',
+   example:'Following one conversation at a noisy party.',
+   evidence:"Cherry's (1953) dichotic listening studies — the origin of the 'cocktail party effect' — demonstrated how selectively we can filter competing auditory streams."},
+  {id:'executive-attention', cat:'Attention', name:'Executive & Sustained Attention', regions:['anterior-cingulate-cortex','prefrontal-cortex','parietal-cortex'],
+   desc:'Control processes that maintain focus, resolve conflict between competing responses, and sustain attention over time.',
+   example:'Staying focused on a lecture despite a noisy hallway outside.',
+   evidence:"Stroop's (1935) colour-word task remains a standard tool for studying this conflict-monitoring system, closely tied to anterior cingulate activity."},
+  {id:'visual-perception', cat:'Perception', name:'Visual Perception', regions:['occipital-cortex','parietal-cortex','temporal-cortex'],
+   desc:'The process of interpreting visual input, from basic edges and motion to complex object recognition.',
+   example:'Instantly recognising a red traffic light.',
+   evidence:"Hubel & Wiesel's (1959) recordings showed visual cortex neurons are tuned to specific features like edges and orientation, the foundation of modern visual neuroscience."},
+  {id:'auditory-perception', cat:'Perception', name:'Auditory Perception', regions:['auditory-cortex','wernicke-area','thalamus'],
+   desc:'The processing of sound, from basic pitch and rhythm to complex speech and music.',
+   example:'Distinguishing a friend\'s voice from background noise on a call.',
+   evidence:"Tonotopic mapping studies show the auditory cortex is organised by sound frequency, echoing the visual cortex's feature-based organisation."},
+  {id:'face-recognition', cat:'Perception', name:'Face Recognition', regions:['temporal-cortex','occipital-cortex','amygdala'],
+   desc:'The specialised process of identifying and interpreting faces, including emotional expression.',
+   example:'Recognising an old classmate\'s face before recalling their name.',
+   evidence:"Kanwisher, McDermott & Chun's (1997) fMRI work identified a face-selective region in the fusiform gyrus of the temporal lobe."},
+  {id:'language', cat:'Language', name:'Language', regions:['broca-area','wernicke-area','temporal-cortex','auditory-cortex'],
+   desc:'The comprehension and production of spoken and written language, relying on a distributed left-lateralised network in most people.',
+   example:'Understanding and replying to a question in real time.',
+   evidence:"Broca's (1861) and Wernicke's (1874) case studies together showed language depends on connected, complementary regions rather than a single 'language centre.'"},
+  {id:'decision-making', cat:'Executive Functions', name:'Decision Making', regions:['prefrontal-cortex','anterior-cingulate-cortex','insula'],
+   desc:'Weighing options, probabilities, and potential outcomes to select a course of action.',
+   example:'Choosing between two job offers with different trade-offs.',
+   evidence:"Kahneman & Tversky's research on heuristics and biases showed decision making often relies on efficient mental shortcuts rather than pure rational calculation."},
+  {id:'executive-function', cat:'Executive Functions', name:'Executive Function', regions:['prefrontal-cortex','anterior-cingulate-cortex','basal-ganglia'],
+   desc:'An umbrella term for planning, inhibition, and cognitive flexibility — the mental skills that let us direct our own behaviour.',
+   example:'Switching strategy mid-task after realising your first approach isn\'t working.',
+   evidence:"Miller & Cohen's (2001) review proposed the prefrontal cortex provides top-down control that organises these executive processes."},
+  {id:'spatial-navigation', cat:'Executive Functions', name:'Spatial Navigation', regions:['hippocampus','parietal-cortex','thalamus'],
+   desc:'Building and using mental maps of physical space to find your way around.',
+   example:'Taking a familiar shortcut home without consciously thinking about the route.',
+   evidence:"Studies of London taxi drivers found enlarged posterior hippocampi, linked to their extensive spatial knowledge of the city."},
+  {id:'fear', cat:'Emotion', name:'Fear / Threat Detection', regions:['amygdala','insula','anterior-cingulate-cortex'],
+   desc:'The rapid detection of danger and the bodily and cognitive response that follows.',
+   example:'Freezing for a split second at a sudden loud bang.',
+   evidence:"LeDoux's (1996) research identified a fast subcortical pathway letting the amygdala trigger threat responses before full cortical analysis."},
+  {id:'emotional-regulation', cat:'Emotion', name:'Emotional Regulation', regions:['prefrontal-cortex','amygdala','anterior-cingulate-cortex'],
+   desc:'The ability to monitor and adjust emotional responses to fit the situation.',
+   example:'Taking a breath and staying calm during a stressful meeting.',
+   evidence:"Neuroimaging research on reappraisal strategies shows prefrontal regions can modulate amygdala activity when people reframe an emotional situation."}
+];
+
+const SCENARIOS = [
+  {id:'footsteps', title:'Footsteps at Night', line:'"You are walking home at night when you hear footsteps behind you."',
+   stages:[
+     {name:'Sensory Detection', regions:['auditory-cortex','thalamus'], text:'Sound waves reach the ears; the thalamus relays the signal toward auditory cortex for initial processing.'},
+     {name:'Attention', regions:['parietal-cortex','frontal-cortex'], text:'Attention networks shift focus toward the unexpected sound, prioritising it over other input.'},
+     {name:'Threat Processing', regions:['amygdala','thalamus'], text:'A fast subcortical pathway lets the amygdala begin a threat response before full conscious analysis is complete.'},
+     {name:'Emotional Response', regions:['amygdala','insula'], text:'Heart rate and bodily arousal rise; the insula registers these internal changes as a felt sense of alarm.'},
+     {name:'Memory & Context', regions:['hippocampus','prefrontal-cortex'], text:'Memory and context — is this street usually safe? — are drawn on to help interpret the situation.'},
+     {name:'Decision Making', regions:['prefrontal-cortex','anterior-cingulate-cortex'], text:'Prefrontal regions weigh options: keep walking, cross the street, or look back.'},
+     {name:'Motor Response', regions:['motor-cortex','basal-ganglia'], text:'A decision is translated into action — a quickened pace, a turned head, or a change of direction.'}
+   ]},
+  {id:'exam', title:'Studying for an Exam', line:'"You are trying to memorise a chapter the night before a test."',
+   stages:[
+     {name:'Reading & Encoding', regions:['occipital-cortex','wernicke-area'], text:'Visual word recognition and language comprehension networks decode the text.'},
+     {name:'Working Memory', regions:['prefrontal-cortex','parietal-cortex'], text:'New information is briefly held and manipulated as you relate it to what you already know.'},
+     {name:'Deep Processing', regions:['prefrontal-cortex','temporal-cortex'], text:'Relating new facts to existing knowledge — deeper processing — tends to produce more durable memories.'},
+     {name:'Consolidation', regions:['hippocampus','temporal-cortex'], text:'The hippocampus helps bind the new material into a coherent memory trace for longer-term storage.'},
+     {name:'Retrieval Next Day', regions:['hippocampus','prefrontal-cortex'], text:'During the exam, retrieval cues help reactivate the stored memory trace.'}
+   ]},
+  {id:'face', title:"Recognising a Friend's Face", line:'"You spot a friend\'s face in a crowded room."',
+   stages:[
+     {name:'Visual Input', regions:['occipital-cortex'], text:'Basic visual features — edges, contrast, shape — are extracted from the scene.'},
+     {name:'Face Processing', regions:['temporal-cortex'], text:'Specialised temporal-lobe regions process the face as a whole, distinct from other objects.'},
+     {name:'Identity Recognition', regions:['temporal-cortex','hippocampus'], text:'The specific face is matched against stored memories to retrieve identity.'},
+     {name:'Emotional Reaction', regions:['amygdala'], text:'Recognising a familiar, trusted face can trigger a quick positive emotional response.'},
+     {name:'Social Response', regions:['prefrontal-cortex','anterior-cingulate-cortex'], text:'You plan a social response — a wave, a smile, a greeting.'}
+   ]},
+  {id:'skill', title:'Learning a New Skill', line:'"You are learning to play a new chord on a guitar."',
+   stages:[
+     {name:'Instruction Comprehension', regions:['wernicke-area','prefrontal-cortex'], text:'You process verbal or visual instructions and hold the steps in working memory.'},
+     {name:'Deliberate Practice', regions:['motor-cortex','prefrontal-cortex'], text:'Early attempts are slow and effortful, guided closely by conscious, prefrontal-led control.'},
+     {name:'Error Correction', regions:['cerebellum','anterior-cingulate-cortex'], text:'The cerebellum compares intended and actual movement, fine-tuning timing and coordination.'},
+     {name:'Habit Formation', regions:['basal-ganglia','motor-cortex'], text:'With repetition, basal ganglia circuits take over, and the movement becomes smoother and more automatic.'},
+     {name:'Automatic Performance', regions:['basal-ganglia','cerebellum'], text:'Eventually the chord change requires little conscious thought at all.'}
+   ]},
+  {id:'decision', title:'Making a Difficult Decision', line:'"You are deciding between two competing job offers."',
+   stages:[
+     {name:'Gathering Information', regions:['prefrontal-cortex','parietal-cortex'], text:'Relevant facts about each option are held in working memory for comparison.'},
+     {name:'Weighing Value', regions:['prefrontal-cortex','insula'], text:'Prefrontal and insular regions contribute to estimating value and risk for each option.'},
+     {name:'Conflict Monitoring', regions:['anterior-cingulate-cortex'], text:'When options are close in value, conflict-monitoring circuitry becomes especially active.'},
+     {name:'Emotional Input', regions:['amygdala','insula'], text:'Gut feelings and anticipated emotional outcomes subtly shape the comparison.'},
+     {name:'Commitment', regions:['prefrontal-cortex','basal-ganglia'], text:'A choice is finally selected and committed to as a plan for action.'}
+   ]},
+  {id:'navigate', title:'Navigating an Unfamiliar City', line:'"You are trying to find your way through a city you have never visited."',
+   stages:[
+     {name:'Visual Scene Analysis', regions:['occipital-cortex','parietal-cortex'], text:'The visual scene — streets, signs, landmarks — is parsed and spatially organised.'},
+     {name:'Spatial Mapping', regions:['hippocampus','parietal-cortex'], text:'A mental map begins to form, linking landmarks to directions and distances.'},
+     {name:'Working Memory', regions:['prefrontal-cortex'], text:'Directions or a route plan are held in mind as you move through the space.'},
+     {name:'Attention to Cues', regions:['parietal-cortex','frontal-cortex'], text:'Attention shifts to relevant cues — a street sign, a distinctive building — while filtering out irrelevant detail.'},
+     {name:'Course Correction', regions:['anterior-cingulate-cortex','prefrontal-cortex'], text:'Errors are detected and the plan is adjusted — "this doesn\'t look right, let\'s backtrack."'}
+   ]}
+];
+
+const STUDIES = [
+  {id:'hm', cat:'Memory', name:'H.M. — Scoville & Milner (1957)', method:'Case study following bilateral hippocampal removal for severe epilepsy.', finding:'H.M. lost the ability to form new long-term explicit memories, though short-term memory and old memories were largely spared.', concept:'Episodic memory formation', regions:['hippocampus']},
+  {id:'baddeley', cat:'Memory', name:'Baddeley & Hitch (1974)', method:'Theoretical and behavioural work developing a multi-component model of memory.', finding:'Proposed working memory has separate visuospatial and verbal subsystems governed by a central executive.', concept:'Working memory', regions:['prefrontal-cortex','parietal-cortex']},
+  {id:'craik', cat:'Memory', name:'Levels of Processing — Craik & Lockhart (1972)', method:'Compared recall after shallow (surface) versus deep (meaning-based) encoding tasks.', finding:'Deeper, more meaningful processing produced better long-term retention than shallow processing.', concept:'Long-term memory encoding', regions:['prefrontal-cortex','temporal-cortex']},
+  {id:'cherry', cat:'Attention', name:'Dichotic Listening — Cherry (1953)', method:'Participants heard different messages in each ear and had to "shadow" (repeat aloud) one of them.', finding:'People could easily track the attended message but recalled very little content from the unattended one — the "cocktail party effect."', concept:'Selective attention', regions:['auditory-cortex','thalamus']},
+  {id:'stroop', cat:'Attention', name:'The Stroop Effect — Stroop (1935)', method:'Participants named the ink colour of colour words, which sometimes conflicted with the word itself.', finding:'Naming was significantly slower when word and ink colour conflicted, showing automatic reading interferes with colour naming.', concept:'Cognitive control / conflict monitoring', regions:['anterior-cingulate-cortex','prefrontal-cortex']},
+  {id:'simons', cat:'Attention', name:'Inattentional Blindness — Simons & Chabris (1999)', method:'Participants counted basketball passes in a video while a person in a gorilla suit walked through the scene.', finding:'A large proportion of viewers failed to notice the gorilla entirely, despite it being clearly visible.', concept:'Selective attention and awareness', regions:['parietal-cortex','frontal-cortex']},
+  {id:'broca-study', cat:'Language', name:"Broca's Case Studies (1861)", method:'Post-mortem examination of patients with severe, non-fluent speech-production difficulty.', finding:'Damage was consistently localised to the left inferior frontal cortex.', concept:'Speech production', regions:['broca-area']},
+  {id:'wernicke-study', cat:'Language', name:"Wernicke's Case Studies (1874)", method:'Clinical observation of patients producing fluent but often meaningless speech.', finding:'Linked comprehension deficits to damage in the posterior superior temporal lobe.', concept:'Language comprehension', regions:['wernicke-area']},
+  {id:'splitbrain', cat:'Language', name:'Split-Brain Research — Sperry & Gazzaniga', method:'Studied patients whose corpus callosum had been surgically severed to control epilepsy.', finding:'Each hemisphere could process certain information independently, revealing partly specialised — but normally unified — hemispheric functions.', concept:'Hemispheric specialisation and integration', regions:['corpus-callosum']},
+  {id:'kahneman', cat:'Decision Making', name:'Heuristics and Biases — Kahneman & Tversky', method:'A long research programme using judgment tasks to study how people estimate probability and value.', finding:'People systematically rely on mental shortcuts (heuristics) that can produce predictable biases in decision making.', concept:'Decision making under uncertainty', regions:['prefrontal-cortex','insula']},
+  {id:'pavlov', cat:'Learning', name:'Classical Conditioning — Pavlov', method:'Repeatedly paired a neutral stimulus (a bell) with food, then tested for a response to the bell alone.', finding:'Dogs learned to salivate to the bell alone after repeated pairing with food — a learned association.', concept:'Associative / classical learning', regions:['amygdala','cerebellum']},
+  {id:'skinner', cat:'Learning', name:'Operant Conditioning — Skinner', method:'Used a controlled chamber ("Skinner box") to study how consequences shape behaviour.', finding:'Behaviours followed by reinforcement became more frequent; those followed by punishment became less frequent.', concept:'Reinforcement learning', regions:['basal-ganglia']}
+];
+
+/* Quiz question pools */
+function buildBeginnerQuestions(){
+  const ids = Object.keys(REGION_CONTENT);
+  const qs = [];
+  ids.forEach(id=>{
+    const c = REGION_CONTENT[id];
+    if(c.concepts && c.concepts.length){
+      qs.push({type:'click', targetId:id, prompt:`Click the region most strongly associated with ${c.concepts[0]}.`, hint:c.example});
+    }
+  });
+  return qs;
+}
+function buildAdvancedQuestions(){
+  const qs = [];
+  STUDIES.forEach(s=>{
+    const region = REGION_CONTENT[s.regions[0]];
+    qs.push({type:'mc', prompt:`Which brain region is most closely tied to the study "${s.name}"?`,
+      options:shuffledOptions(region.name, s.regions[0]),
+      correctText:region.name, explain:`${s.finding} This connects most directly to the ${region.name.toLowerCase()}.`});
+  });
+  COGNITIVE_FUNCTIONS.forEach(f=>{
+    qs.push({type:'mc', prompt:`Which of these regions is part of the network supporting "${f.name}"?`,
+      options:shuffledOptions(REGION_CONTENT[f.regions[0]].name, f.regions[0]),
+      correctText:REGION_CONTENT[f.regions[0]].name, explain:f.evidence});
+  });
+  return qs;
+}
+function shuffledOptions(correctName, correctId){
+  const allIds = Object.keys(REGION_CONTENT).filter(id=>id!==correctId);
+  const distractors = [];
+  while(distractors.length<3 && allIds.length){
+    const idx = Math.floor(Math.random()*allIds.length);
+    const pick = allIds.splice(idx,1)[0];
+    distractors.push(REGION_CONTENT[pick].name);
+  }
+  const opts = [correctName, ...distractors];
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  return opts;
+}
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+const state = {
+  mode:'explore',
+  selectedId:null,
+  hoveredMesh:null,
+  transparency:false,
+  isolate:false,
+  sliceMode:'none',
+  explored:{regions:new Set(), functions:new Set(), studies:new Set()},
+  quiz:{diff:'beginner', pool:[], index:0, score:0, answered:false},
+  networkAnim:null
+};
+
+/* =========================================================================
+   THREE.JS SCENE
+   ========================================================================= */
+let scene, camera, renderer, brainGroup, raycaster, mouse;
+let dragging=false, lastX=0, lastY=0, rotX=-0.15, rotY=0.5, dist=140;
+const meshList = [];
+let clock = new THREE.Clock();
+let networkGroup = null;
+let animatedPulses = [];
+
+function initThree(){
+  const host = document.getElementById('canvas-host');
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(38, host.clientWidth/host.clientHeight, 1, 1000);
+  renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.localClippingEnabled = true;
+  host.appendChild(renderer.domElement);
+
+  const ambient = new THREE.AmbientLight(0x8890a8, 0.65);
+  scene.add(ambient);
+  const key = new THREE.DirectionalLight(0xffffff, 0.9);
+  key.position.set(60,80,60);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x5fe1c9, 0.35);
+  rim.position.set(-60,-40,-60);
+  scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xa78bfa, 0.25);
+  fill.position.set(-40,50,-20);
+  scene.add(fill);
+
+  brainGroup = new THREE.Group();
+  scene.add(brainGroup);
+  networkGroup = new THREE.Group();
+  brainGroup.add(networkGroup);
+
+  MESHES.forEach(m=>{
+    const content = REGION_CONTENT[m.id];
+    const geo = new THREE.SphereGeometry(1, 28, 22);
+    const color = CATEGORY_COLOR[content.category];
+    const mat = new THREE.MeshStandardMaterial({
+      color:color, roughness:0.45, metalness:0.08,
+      transparent:true, opacity:0.92, emissive:new THREE.Color(color).multiplyScalar(0.08)
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(m.pos[0], m.pos[1], m.pos[2]);
+    mesh.scale.set(m.scale[0], m.scale[1], m.scale[2]);
+    mesh.userData.regionId = m.id;
+    mesh.userData.baseOpacity = content.category==='cortical' ? 0.88 : 0.94;
+    mesh.userData.baseEmissive = mat.emissive.clone();
+    mat.opacity = mesh.userData.baseOpacity;
+    brainGroup.add(mesh);
+    meshList.push(mesh);
+  });
+
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
+  updateCamera();
+  window.addEventListener('resize', onResize);
+  setupPointerControls();
+  animate();
+}
+
+function onResize(){
+  const host = document.getElementById('canvas-host');
+  camera.aspect = host.clientWidth/host.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(host.clientWidth, host.clientHeight);
+}
+
+function updateCamera(){
+  camera.position.set(0,0,dist);
+  camera.lookAt(0,0,0);
+}
+
+function setupPointerControls(){
+  const el = renderer.domElement;
+  let moved = false;
+  el.addEventListener('pointerdown', e=>{
+    dragging=true; lastX=e.clientX; lastY=e.clientY; moved=false;
+    el.classList.add('dragging');
+  });
+  window.addEventListener('pointerup', e=>{
+    if(dragging && !moved){ handleClick(e); }
+    dragging=false; el.classList.remove('dragging');
+  });
+  window.addEventListener('pointermove', e=>{
+    if(dragging){
+      const dx = e.clientX-lastX, dy = e.clientY-lastY;
+      if(Math.abs(dx)>2||Math.abs(dy)>2) moved=true;
+      rotY += dx*0.0055;
+      rotX += dy*0.0055;
+      rotX = Math.max(-1.2, Math.min(1.2, rotX));
+      brainGroup.rotation.y = rotY;
+      brainGroup.rotation.x = rotX;
+      lastX=e.clientX; lastY=e.clientY;
+    } else {
+      handleHover(e);
+    }
+  });
+  el.addEventListener('wheel', e=>{
+    e.preventDefault();
+    dist += e.deltaY*0.15;
+    dist = Math.max(65, Math.min(260, dist));
+    updateCamera();
+  }, {passive:false});
+}
+
+function getIntersect(e){
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y = -((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse, camera);
+  return raycaster.intersectObjects(meshList);
+}
+
+function handleHover(e){
+  const hits = getIntersect(e);
+  const tip = document.getElementById('hover-tip');
+  if(hits.length){
+    const mesh = hits[0].object;
+    if(state.hoveredMesh !== mesh){
+      if(state.hoveredMesh) resetMeshHighlight(state.hoveredMesh);
+      state.hoveredMesh = mesh;
+      mesh.material.emissive = new THREE.Color(0xffffff).multiplyScalar(0.18).add(mesh.userData.baseEmissive);
+    }
+    tip.style.display='block';
+    tip.style.left = (e.clientX + 14)+'px';
+    tip.style.top = (e.clientY + 10)+'px';
+    tip.textContent = REGION_CONTENT[mesh.userData.regionId].name;
+    renderer.domElement.style.cursor='pointer';
+  } else {
+    if(state.hoveredMesh){ resetMeshHighlight(state.hoveredMesh); state.hoveredMesh=null; }
+    tip.style.display='none';
+    renderer.domElement.style.cursor='grab';
+  }
+}
+function resetMeshHighlight(mesh){
+  mesh.material.emissive = mesh.userData.baseEmissive.clone();
+}
+
+function handleClick(e){
+  const hits = getIntersect(e);
+  if(hits.length){
+    const mesh = hits[0].object;
+    selectRegion(mesh.userData.regionId, true);
+  }
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  animatedPulses.forEach(p=>{
+    p.progress = (p.progress + p.speed) % 1;
+    const pos = p.curve.getPointAt(p.progress);
+    p.mesh.position.copy(pos);
+  });
+  renderer.render(scene, camera);
+}
+
+/* ---- selection / visual emphasis on the 3D brain ---- */
+function focusMeshesForRegion(id){
+  meshList.forEach(m=>{
+    if(m.userData.regionId===id){
+      m.material.emissive = new THREE.Color(0xffffff).multiplyScalar(0.28).add(m.userData.baseEmissive);
+      m.material.opacity = 1;
+    } else if(!state.isolate){
+      m.material.emissive = m.userData.baseEmissive.clone();
+      m.material.opacity = state.transparency && REGION_CONTENT[m.userData.regionId].category==='cortical' ? 0.22 : m.userData.baseOpacity*0.55;
+    }
+    if(state.isolate){
+      m.visible = (m.userData.regionId===id);
+    } else {
+      m.visible = true;
+    }
+  });
+}
+function clearFocus(){
+  meshList.forEach(m=>{
+    m.visible = true;
+    m.material.emissive = m.userData.baseEmissive.clone();
+    m.material.opacity = state.transparency && REGION_CONTENT[m.userData.regionId].category==='cortical' ? 0.3 : m.userData.baseOpacity;
+  });
+}
+
+function focusMeshesForSet(ids){
+  meshList.forEach(m=>{
+    const on = ids.includes(m.userData.regionId);
+    m.material.emissive = on ? new THREE.Color(0xffffff).multiplyScalar(0.25).add(m.userData.baseEmissive) : m.userData.baseEmissive.clone();
+    m.material.opacity = on ? 1 : (state.transparency && REGION_CONTENT[m.userData.regionId].category==='cortical' ? 0.15 : 0.16);
+    m.visible = true;
+  });
+}
+
+function clearNetworkLines(){
+  while(networkGroup.children.length) networkGroup.remove(networkGroup.children[0]);
+  animatedPulses = [];
+}
+
+function drawNetwork(ids){
+  clearNetworkLines();
+  const centers = ids.map(id=>{
+    const ms = meshList.filter(m=>m.userData.regionId===id);
+    return ms[0].position.clone();
+  });
+  for(let i=0;i<centers.length-1;i++){
+    for(let j=i+1;j<centers.length;j++){
+      if(j!==i+1 && !(i===0)) continue; // keep it a simple chain + hub from first node to reduce clutter
+    }
+  }
+  // connect first node (hub) to all others, and chain the rest, for a readable network
+  const hub = centers[0];
+  for(let i=1;i<centers.length;i++){
+    const mid = hub.clone().lerp(centers[i],0.5).add(new THREE.Vector3(0, 14, 0));
+    const curve = new THREE.QuadraticBezierCurve3(hub, mid, centers[i]);
+    const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.7, 8, false);
+    const tubeMat = new THREE.MeshBasicMaterial({color:0x5fe1c9, transparent:true, opacity:0.35});
+    networkGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+
+    const pulseGeo = new THREE.SphereGeometry(1.6, 12, 12);
+    const pulseMat = new THREE.MeshBasicMaterial({color:0xd8fff5});
+    const pulseMesh = new THREE.Mesh(pulseGeo, pulseMat);
+    networkGroup.add(pulseMesh);
+    animatedPulses.push({curve, mesh:pulseMesh, progress:Math.random(), speed:0.004+Math.random()*0.003});
+  }
+}
+
+/* ---- Slice / clipping ---- */
+function applySlice(mode, value){
+  meshList.forEach(m=>m.material.clippingPlanes=null);
+  if(mode==='none') return;
+  const range = 40;
+  const t = (value/100)*range*2-range;
+  let plane;
+  if(mode==='sagittal') plane = new THREE.Plane(new THREE.Vector3(1,0,0), t);
+  if(mode==='coronal') plane = new THREE.Plane(new THREE.Vector3(0,0,1), t);
+  if(mode==='axial') plane = new THREE.Plane(new THREE.Vector3(0,1,0), t);
+  meshList.forEach(m=>{ m.material.clippingPlanes=[plane]; });
+}
+
+/* =========================================================================
+   REGION SELECTION + INFO PANEL
+   ========================================================================= */
+function selectRegion(id, fromBrain){
+  state.selectedId = id;
+  focusMeshesForRegion(id);
+  clearNetworkLines();
+  markExplored('regions', id);
+  renderInfoPanel(id);
+  openInfoPanel();
+  if(!fromBrain){
+    // ensure brain visible under explore mode
+    switchMode('explore');
+  }
+}
+
+function renderInfoPanel(id){
+  const c = REGION_CONTENT[id];
+  const catClass = c.category==='subcortical'?'sub':(c.category==='cerebellum'?'cer':'');
+  const catLabel = c.category==='commissure'?'White Matter Tract':(c.category.charAt(0).toUpperCase()+c.category.slice(1)+' Structure');
+  let html = `
+  <div class="ip-head">
+    <button class="ip-close" id="ip-close-btn" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="ip-eyebrow ${catClass}">${catLabel}</div>
+    <div class="ip-title">${c.name}</div>
+    <div class="ip-loc">${c.location}</div>
+  </div>
+  <div class="ip-body">
+    <div class="ip-section">
+      <div class="ip-h">What Does It Do?</div>
+      <div class="ip-text">${c.fn}</div>
+    </div>
+    <div class="ip-section">
+      <div class="ip-h">Cognitive Psychology Connection</div>
+      <ul class="ip-list">${c.cog.map(x=>`<li>${x}</li>`).join('')}</ul>
+    </div>
+    <div class="ip-section">
+      <div class="ip-h">Think About It</div>
+      <div class="ip-example">${c.example}</div>
+    </div>
+    <div class="ip-section">
+      <div class="ip-h">Classic Experiment / Research</div>
+      <div class="research-card">
+        <div class="rc-title">${c.research.study}</div>
+        <div class="rc-meta">${c.research.researcher} · ${c.research.year}</div>
+        <div class="rc-row"><b>Main Finding</b>${c.research.finding}</div>
+        <div class="rc-row"><b>Why It Matters</b>${c.research.why}</div>
+      </div>
+    </div>
+    <div class="ip-section">
+      <div class="ip-h">When It Is Damaged</div>
+      <div class="damage-box"><span class="dtag">Educational simulation — not a diagnosis</span>${c.damage}</div>
+    </div>
+    <div class="ip-section">
+      <div class="ip-h">Quick Fact</div>
+      <div class="quickfact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+        <div>${c.fact}</div>
+      </div>
+    </div>
+    <div class="ip-section">
+      <div class="ip-h">Related Structures</div>
+      <div class="chip-row">${c.related.map(rid=>`<span class="chip" data-region="${rid}">${REGION_CONTENT[rid].name}</span>`).join('')}</div>
+    </div>
+    <div class="ip-section">
+      <div class="ip-h">Related Concepts</div>
+      <div class="chip-row">${c.concepts.map(cn=>`<span class="chip concept" data-concept="${cn}">${cn}</span>`).join('')}</div>
+    </div>
+  </div>`;
+  document.getElementById('info-content').innerHTML = html;
+  document.getElementById('ip-close-btn').addEventListener('click', closeInfoPanel);
+  document.querySelectorAll('#info-content .chip[data-region]').forEach(chip=>{
+    chip.addEventListener('click', ()=> selectRegion(chip.dataset.region, false));
+  });
+  document.querySelectorAll('#info-content .chip[data-concept]').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const f = COGNITIVE_FUNCTIONS.find(f=>f.name===chip.dataset.concept);
+      if(f){ switchMode('functions'); openFunctionDetail(f.id); }
+    });
+  });
+}
+function openInfoPanel(){ document.getElementById('info-panel').classList.add('open'); }
+function closeInfoPanel(){
+  document.getElementById('info-panel').classList.remove('open');
+  state.selectedId=null;
+  if(state.isolate) toggleIsolate(false);
+  clearFocus();
+  clearNetworkLines();
+}
+
+/* =========================================================================
+   MODE SWITCHING
+   ========================================================================= */
+const MODE_TITLES = {
+  explore:'Explore the Brain', functions:'Cognitive Functions', scenario:'Learn Through a Scenario',
+  research:'Research Connections', quiz:'Test Your Brain'
+};
+function switchMode(mode){
+  state.mode = mode;
+  document.getElementById('mode-title').textContent = MODE_TITLES[mode];
+  document.querySelectorAll('.rail-btn[data-mode]').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  document.querySelectorAll('.mode-panel').forEach(p=>p.classList.remove('active'));
+  const stageVisible = mode==='explore';
+  document.getElementById('canvas-host').style.visibility = 'visible';
+  document.getElementById('ctrl-panel').style.display = stageVisible ? 'flex':'none';
+  document.getElementById('legend').style.display = stageVisible ? 'flex':'none';
+  if(mode!=='explore'){
+    document.getElementById(`panel-${mode}`).classList.add('active');
+    document.getElementById('canvas-host').style.opacity = '0.16';
+    document.getElementById('canvas-host').style.pointerEvents = 'none';
+  } else {
+    document.getElementById('canvas-host').style.opacity = '1';
+    document.getElementById('canvas-host').style.pointerEvents = 'auto';
+  }
+}
+document.querySelectorAll('.rail-btn[data-mode]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    switchMode(btn.dataset.mode);
+    if(btn.dataset.mode==='quiz') renderQuizQuestion();
+  });
+});
+
+/* =========================================================================
+   PROGRESS / GAMIFICATION
+   ========================================================================= */
+const TOTALS = {regions:Object.keys(REGION_CONTENT).length, functions:COGNITIVE_FUNCTIONS.length, studies:STUDIES.length};
+const BADGES = [
+  {key:'memory', name:'Memory Master', test:()=>['hippocampus','prefrontal-cortex','temporal-cortex'].every(id=>state.explored.regions.has(id))},
+  {key:'attention', name:'Attention Explorer', test:()=>state.explored.functions.has('selective-attention') && state.explored.functions.has('executive-attention')},
+  {key:'language', name:'Language Detective', test:()=>['broca-area','wernicke-area'].every(id=>state.explored.regions.has(id))},
+  {key:'navigator', name:'Neuroscience Navigator', test:()=>state.explored.regions.size>=TOTALS.regions}
+];
+const earnedBadges = new Set();
+function markExplored(kind, id){
+  state.explored[kind].add(id);
+  updateProgressUI();
+  checkBadges();
+}
+function updateProgressUI(){
+  document.getElementById('p-regions').textContent = `${state.explored.regions.size}/${TOTALS.regions}`;
+  document.getElementById('p-functions').textContent = `${state.explored.functions.size}/${TOTALS.functions}`;
+  document.getElementById('p-studies').textContent = `${state.explored.studies.size}/${TOTALS.studies}`;
+  document.getElementById('j-regions-t').textContent = `${state.explored.regions.size}/${TOTALS.regions}`;
+  document.getElementById('j-functions-t').textContent = `${state.explored.functions.size}/${TOTALS.functions}`;
+  document.getElementById('j-studies-t').textContent = `${state.explored.studies.size}/${TOTALS.studies}`;
+  document.getElementById('j-regions').style.width = (state.explored.regions.size/TOTALS.regions*100)+'%';
+  document.getElementById('j-functions').style.width = (state.explored.functions.size/TOTALS.functions*100)+'%';
+  document.getElementById('j-studies').style.width = (state.explored.studies.size/TOTALS.studies*100)+'%';
+}
+function checkBadges(){
+  BADGES.forEach(b=>{
+    if(!earnedBadges.has(b.key) && b.test()){
+      earnedBadges.add(b.key);
+      showBadgeToast(b.name);
+    }
+  });
+}
+function showBadgeToast(name){
+  const t = document.getElementById('badge-toast');
+  document.getElementById('bt-name').textContent = name;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* =========================================================================
+   SEARCH
+   ========================================================================= */
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('search-results');
+function buildSearchIndex(){
+  const regionItems = Object.keys(REGION_CONTENT).map(id=>({kind:'Region', label:REGION_CONTENT[id].name, id}));
+  const funcItems = COGNITIVE_FUNCTIONS.map(f=>({kind:'Function', label:f.name, id:f.id}));
+  return regionItems.concat(funcItems);
+}
+const SEARCH_INDEX = buildSearchIndex();
+searchInput.addEventListener('input', ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  if(!q){ searchResults.classList.remove('show'); return; }
+  const matches = SEARCH_INDEX.filter(it=>it.label.toLowerCase().includes(q)).slice(0,10);
+  if(!matches.length){
+    searchResults.innerHTML = `<div class="sr-empty">No matches for "${searchInput.value}"</div>`;
+  } else {
+    searchResults.innerHTML = matches.map(m=>`<div class="sr-item" data-kind="${m.kind}" data-id="${m.id}"><span class="sr-name">${m.label}</span><span class="sr-kind">${m.kind}</span></div>`).join('');
+  }
+  searchResults.classList.add('show');
+});
+searchResults.addEventListener('click', e=>{
+  const item = e.target.closest('.sr-item');
+  if(!item) return;
+  const {kind,id} = item.dataset;
+  searchResults.classList.remove('show');
+  searchInput.value='';
+  if(kind==='Region'){ switchMode('explore'); selectRegion(id, false); }
+  else { switchMode('functions'); openFunctionDetail(id); }
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#search-wrap')) searchResults.classList.remove('show');
+});
+
+/* =========================================================================
+   CONTROL PANEL
+   ========================================================================= */
+document.getElementById('btn-reset').addEventListener('click', ()=>{
+  rotX=-0.15; rotY=0.5; dist=140;
+  brainGroup.rotation.set(rotX,rotY,0);
+  updateCamera();
+  closeInfoPanel();
+  document.getElementById('btn-transparency').classList.remove('on');
+  document.getElementById('btn-isolate').classList.remove('on');
+  state.transparency=false; state.isolate=false;
+  applySlice('none',50);
+  document.getElementById('slice-row').classList.remove('show');
+  document.querySelectorAll('.slice-opt').forEach(b=>b.classList.remove('on'));
+});
+document.getElementById('btn-transparency').addEventListener('click', function(){
+  state.transparency = !state.transparency;
+  this.classList.toggle('on', state.transparency);
+  if(state.selectedId) focusMeshesForRegion(state.selectedId); else clearFocus();
+});
+function toggleIsolate(force){
+  state.isolate = force!==undefined ? force : !state.isolate;
+  document.getElementById('btn-isolate').classList.toggle('on', state.isolate);
+  if(state.selectedId) focusMeshesForRegion(state.selectedId);
+}
+document.getElementById('btn-isolate').addEventListener('click', ()=>toggleIsolate());
+document.getElementById('btn-slice').addEventListener('click', function(){
+  document.getElementById('slice-row').classList.toggle('show');
+});
+document.querySelectorAll('.slice-opt').forEach(btn=>{
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.slice-opt').forEach(b=>b.classList.remove('on'));
+    this.classList.add('on');
+    state.sliceMode = this.dataset.plane;
+    applySlice(state.sliceMode, document.getElementById('slice-slider').value);
+  });
+});
+document.getElementById('slice-slider').addEventListener('input', function(){
+  applySlice(state.sliceMode, this.value);
+});
+document.getElementById('fullscreen-btn').addEventListener('click', ()=>{
+  const app = document.getElementById('app');
+  if(!document.fullscreenElement) app.requestFullscreen?.();
+  else document.exitFullscreen?.();
+});
+document.getElementById('text-bigger').addEventListener('click', ()=>{
+  const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--text-scale'))||1;
+  document.documentElement.style.setProperty('--text-scale', Math.min(1.25, r+0.08));
+});
+document.getElementById('text-smaller').addEventListener('click', ()=>{
+  const r = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--text-scale'))||1;
+  document.documentElement.style.setProperty('--text-scale', Math.max(0.85, r-0.08));
+});
+
+/* =========================================================================
+   COGNITIVE FUNCTIONS MODE
+   ========================================================================= */
+function buildFunctionGrid(){
+  const grid = document.getElementById('func-grid');
+  grid.innerHTML = COGNITIVE_FUNCTIONS.map(f=>`
+    <div class="func-card" data-fid="${f.id}">
+      <div class="fc-cat">${f.cat}</div>
+      <div class="fc-name">${f.name}</div>
+      <div class="fc-desc">${f.desc}</div>
+    </div>`).join('');
+  grid.querySelectorAll('.func-card').forEach(card=>{
+    card.addEventListener('click', ()=>openFunctionDetail(card.dataset.fid));
+  });
+}
+function openFunctionDetail(fid){
+  const f = COGNITIVE_FUNCTIONS.find(x=>x.id===fid);
+  markExplored('functions', fid);
+  document.querySelectorAll('.func-card').forEach(c=>c.classList.toggle('explored', state.explored.functions.has(c.dataset.fid)));
+  const slot = document.getElementById('func-detail-slot');
+  slot.innerHTML = `
+    <div class="func-detail">
+      <div class="mode-eyebrow">${f.cat}</div>
+      <h3>${f.name}</h3>
+      <p class="ip-text" style="margin-top:8px;">${f.desc}</p>
+      <div class="func-flow">
+        <div class="flow-step"><b>Cognitive Function</b>${f.name}</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><b>Relevant Brain Regions</b>${f.regions.map(r=>REGION_CONTENT[r].name).join(', ')}</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><b>Example Behaviour</b>${f.example}</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><b>Research Evidence</b>${f.evidence}</div>
+      </div>
+      <button class="net-btn" id="show-network-btn">Show the Network on the 3D Brain →</button>
+    </div>`;
+  document.getElementById('show-network-btn').addEventListener('click', ()=>{
+    switchMode('explore');
+    closeInfoPanel();
+    document.getElementById('canvas-host').style.opacity='1';
+    document.getElementById('canvas-host').style.pointerEvents='auto';
+    focusMeshesForSet(f.regions);
+    drawNetwork(f.regions);
+  });
+  slot.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+/* =========================================================================
+   SCENARIO MODE
+   ========================================================================= */
+function buildScenarioGrid(){
+  const grid = document.getElementById('scenario-grid');
+  grid.innerHTML = SCENARIOS.map(s=>`
+    <div class="scen-card" data-sid="${s.id}">
+      <div class="sc-band"></div>
+      <div class="sc-body">
+        <div class="sc-title">${s.title}</div>
+        <div class="sc-line">${s.line}</div>
+      </div>
+    </div>`).join('');
+  grid.querySelectorAll('.scen-card').forEach(card=>{
+    card.addEventListener('click', ()=>runScenario(card.dataset.sid));
+  });
+}
+function runScenario(sid, stageIdx){
+  const s = SCENARIOS.find(x=>x.id===sid);
+  const idx = stageIdx||0;
+  const stage = s.stages[idx];
+  const slot = document.getElementById('scenario-run-slot');
+  slot.innerHTML = `
+    <div class="scen-run">
+      <div class="mode-eyebrow">${s.title}</div>
+      <p class="ip-text" style="font-style:italic;color:var(--text-muted);margin-top:4px;">${s.line}</p>
+      <div class="scen-stage-track">
+        ${s.stages.map((st,i)=>`<div class="stage-dot ${i===idx?'active':(i<idx?'done':'')}" data-i="${i}">${i+1}</div>`).join('')}
+      </div>
+      <div class="mode-eyebrow" style="color:var(--subcortical);">${stage.name}</div>
+      <div class="stage-text">${stage.text}</div>
+      <div class="stage-regions">${stage.regions.map(r=>`<span class="chip" data-region="${r}">${REGION_CONTENT[r].name}</span>`).join('')}</div>
+    </div>`;
+  slot.querySelectorAll('.stage-dot').forEach(d=>{
+    d.addEventListener('click', ()=>runScenario(sid, parseInt(d.dataset.i)));
+  });
+  slot.querySelectorAll('.chip[data-region]').forEach(chip=>{
+    chip.addEventListener('click', ()=>{ switchMode('explore'); selectRegion(chip.dataset.region,false); });
+  });
+  slot.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+/* =========================================================================
+   RESEARCH MODE
+   ========================================================================= */
+function buildResearchGrid(){
+  const grid = document.getElementById('research-grid');
+  grid.innerHTML = STUDIES.map(s=>`
+    <div class="study-card" data-sid="${s.id}">
+      <div class="sd-cat">${s.cat}</div>
+      <div class="sd-name">${s.name}</div>
+      <div class="sd-finding">${s.finding}</div>
+    </div>`).join('');
+  grid.querySelectorAll('.study-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      const s = STUDIES.find(x=>x.id===card.dataset.sid);
+      markExplored('studies', s.id);
+      switchMode('explore');
+      closeInfoPanel();
+      document.getElementById('canvas-host').style.opacity='1';
+      document.getElementById('canvas-host').style.pointerEvents='auto';
+      if(s.regions.length>1){ focusMeshesForSet(s.regions); drawNetwork(s.regions); }
+      selectRegion(s.regions[0], true);
+    });
+  });
+}
+
+/* =========================================================================
+   QUIZ MODE
+   ========================================================================= */
+function setupQuiz(diff){
+  state.quiz.diff = diff;
+  state.quiz.pool = diff==='beginner' ? shuffleArr(buildBeginnerQuestions()) : shuffleArr(buildAdvancedQuestions());
+  state.quiz.index = 0;
+  state.quiz.score = 0;
+  document.getElementById('quiz-total').textContent = state.quiz.pool.length;
+  document.getElementById('quiz-score').textContent = 0;
+  renderQuizQuestion();
+}
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+document.querySelectorAll('.diff-toggle button').forEach(btn=>{
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.diff-toggle button').forEach(b=>b.classList.remove('on'));
+    this.classList.add('on');
+    setupQuiz(this.dataset.diff);
+  });
+});
+function renderQuizQuestion(){
+  const q = state.quiz.pool[state.quiz.index];
+  const card = document.getElementById('quiz-card');
+  if(!q){
+    quizClickTarget = null;
+    card.innerHTML = `<div class="quiz-done"><h2>Quiz complete</h2><p class="ip-text">You scored ${state.quiz.score} out of ${state.quiz.pool.length}.</p><button class="net-btn" id="quiz-restart">Try Again</button></div>`;
+    document.getElementById('quiz-restart').addEventListener('click', ()=>setupQuiz(state.quiz.diff));
+    return;
+  }
+  state.quiz.answered = false;
+  if(q.type==='click'){
+    card.innerHTML = `
+      <div class="quiz-click-prompt">Click the answer directly on the 3D brain</div>
+      <div class="quiz-q">${q.prompt}</div>
+      <div class="quiz-hint">Hint: think about — "${q.hint}"</div>
+      <div class="quiz-feedback" id="quiz-fb"></div>
+      <button class="quiz-next" id="quiz-next-btn">Next Question →</button>`;
+    closeInfoPanel();
+    document.getElementById('canvas-host').style.opacity='1';
+    document.getElementById('canvas-host').style.pointerEvents='auto';
+    document.getElementById('ctrl-panel').style.display='none';
+    document.getElementById('legend').style.display='none';
+    quizClickTarget = q.targetId;
+  } else {
+    quizClickTarget = null;
+    card.innerHTML = `
+      <div class="quiz-q">${q.prompt}</div>
+      <div class="quiz-mc">${q.options.map(o=>`<div class="mc-opt" data-opt="${o}">${o}</div>`).join('')}</div>
+      <div class="quiz-feedback" id="quiz-fb"></div>
+      <button class="quiz-next" id="quiz-next-btn">Next Question →</button>`;
+    card.querySelectorAll('.mc-opt').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        if(state.quiz.answered) return;
+        state.quiz.answered = true;
+        const correct = opt.dataset.opt===q.correctText;
+        opt.classList.add(correct?'correct':'wrong');
+        if(!correct){
+          card.querySelectorAll('.mc-opt').forEach(o=>{ if(o.dataset.opt===q.correctText) o.classList.add('correct'); });
+        } else { state.quiz.score++; document.getElementById('quiz-score').textContent = state.quiz.score; }
+        showQuizFeedback(correct, q.explain);
+      });
+    });
+  }
+  document.getElementById('quiz-next-btn').addEventListener('click', ()=>{
+    state.quiz.index++;
+    renderQuizQuestion();
+  });
+}
+let quizClickTarget = null;
+function showQuizFeedback(correct, explain){
+  const fb = document.getElementById('quiz-fb');
+  fb.className = 'quiz-feedback show ' + (correct?'ok':'no');
+  fb.textContent = (correct?'Correct! ':'Not quite. ') + explain;
+  document.getElementById('quiz-next-btn').classList.add('show');
+}
+// intercept brain clicks for quiz "click" questions
+const originalHandleClick = handleClick;
+handleClick = function(e){
+  if(state.mode==='quiz' && quizClickTarget && !state.quiz.answered){
+    const hits = getIntersect(e);
+    if(hits.length){
+      const id = hits[0].object.userData.regionId;
+      state.quiz.answered = true;
+      const correct = id===quizClickTarget;
+      focusMeshesForRegion(id);
+      if(correct){ state.quiz.score++; document.getElementById('quiz-score').textContent = state.quiz.score; }
+      else { focusMeshesForSet([quizClickTarget, id]); }
+      showQuizFeedback(correct, correct ? `That's right — ${REGION_CONTENT[quizClickTarget].fact}` : `The correct answer was the ${REGION_CONTENT[quizClickTarget].name}. ${REGION_CONTENT[quizClickTarget].fact}`);
+    }
+    return;
+  }
+  originalHandleClick(e);
+};
+
+/* =========================================================================
+   LANDING
+   ========================================================================= */
+document.getElementById('l-explore').addEventListener('click', ()=>{ hideLanding(); switchMode('explore'); });
+document.getElementById('l-cognition').addEventListener('click', ()=>{ hideLanding(); switchMode('functions'); });
+document.getElementById('l-quiz').addEventListener('click', ()=>{ hideLanding(); switchMode('quiz'); setupQuiz('beginner'); });
+function hideLanding(){ document.getElementById('landing').style.display='none'; }
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+initThree();
+buildFunctionGrid();
+buildScenarioGrid();
+buildResearchGrid();
+setupQuiz('beginner');
+updateProgressUI();
+switchMode('explore');
+</script>
+</body>
+</html>
